@@ -1,0 +1,37 @@
+name: Validate offers
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/go.mod
+          cache-dependency-path: tools/go.sum
+
+      - name: Vet tools
+        working-directory: tools
+        run: go vet ./...
+
+      - name: Validate offers and compatibility reports
+        working-directory: tools
+        run: go run ./cmd/offercheck ../offers
+
+      - name: Check JSON schemas are well-formed
+        run: |
+          for schema in schema/*.json; do
+            jq empty "$schema"
+          done

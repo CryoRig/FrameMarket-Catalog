@@ -1,0 +1,76 @@
+name: Suggest an offer
+description: Propose a community app or tool for FrameMarket.
+title: "Offer: "
+labels: [offer-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        FrameMarket only lists free software. The offer's own release decides how it installs and integrates;
+        FrameMarket downloads a pinned release, tag or commit and runs the install steps you describe.
+        If you can, open a pull request with `offers/<id>/offer.yaml` instead (see the README).
+  - type: input
+    id: homepage
+    attributes:
+      label: Project URL
+      placeholder: https://github.com/someone/frametool
+    validations:
+      required: true
+  - type: input
+    id: offer-id
+    attributes:
+      label: Proposed offer ID
+      description: Reverse-DNS of where the project lives, e.g. io.github.someone.frametool
+    validations:
+      required: true
+  - type: input
+    id: pin
+    attributes:
+      label: Release, tag or commit to list
+      description: A release tag is preferred; a tag or full 40-character commit also works.
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: How does it install?
+      options:
+        - Archive with an install script
+        - AppImage
+        - Flatpak
+        - Single install script
+        - Setup wizard / interactive installer
+        - Other (explain below)
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Release stage (as declared by the developer)
+      options: [alpha, beta, rc, stable]
+    validations:
+      required: true
+  - type: checkboxes
+    id: permissions
+    attributes:
+      label: Does installing it need any of these?
+      options:
+        - label: Admin / root rights
+        - label: A background service or autostart
+        - label: Extra downloads during installation
+  - type: input
+    id: steamos
+    attributes:
+      label: SteamOS version you tested on
+      description: VERSION_ID from /etc/os-release, e.g. 0.5.11
+  - type: textarea
+    id: notes
+    attributes:
+      label: Install steps and notes
+      description: What the install does, where it writes files, how to uninstall.
+  - type: checkboxes
+    id: maintainer
+    attributes:
+      label: Relationship
+      options:
+        - label: I am the developer of this software

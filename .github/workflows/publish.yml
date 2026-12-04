@@ -1,0 +1,90 @@
+name: Publish catalog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never run two publishes at once; a newer queued run replaces an older queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Must match the key embedded in the FrameMarket client.
+  FRAMEMARKET_CATALOG_PUBLIC_KEY: dYf+pcg4qMRrRNf3YER/DsA9yZ8NP6EmszQ41gxUE98=
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/go.mod
+          cache-dependency-path: tools/go.sum
+
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # The commit time of main only moves forward, survives workflow renames,
+      # and gives re-runs of the same commit the same sequence.
+      - name: Determine sequence
+        id: sequence
+        run: |
+          sequence="$(git log -1 --format=%ct)"
+          echo "value=$sequence" >> "$GITHUB_OUTPUT"
+          live="$(curl -fsSL "${{ steps.pages.outputs.base_url }}/catalog.json" | jq -r '.sequence' || true)"
+          echo "New sequence: $sequence, live sequence: ${live:-none}"
+          if [ -n "$live" ] && [ "$sequence" -lt "$live" ]; then
+            echo "::error::Refusing to publish sequence $sequence over newer live sequence $live (re-run of an old commit?)"
+            exit 1
+          fi
+
+      - name: Build and sign catalog
+        working-directory: tools
+        env:
+          FRAMEMARKET_CATALOG_PRIVATE_KEY: ${{ secrets.FRAMEMARKET_CATALOG_PRIVATE_KEY }}
+        run: |
+          go run ./cmd/catalogbuild \
+            --offers ../offers \
+            --sequence "${{ steps.sequence.outputs.value }}" \
+            --expect-public-key "$FRAMEMARKET_CATALOG_PUBLIC_KEY" \
+            --out ../_site/catalog.json \
+            --signature-out ../_site/catalog.sig
+
+      - name: Verify signed catalog
+        working-directory: tools
+        run: |
+          go run ./cmd/catalogverify \
+            --catalog ../_site/catalog.json \
+            --signature ../_site/catalog.sig \
+            --public-key "$FRAMEMARKET_CATALOG_PUBLIC_KEY"
+
+      - name: Add index page
+        run: |
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>FrameMarket Catalog</title>
+          <p>Signed FrameMarket catalog: <a href="catalog.json">catalog.json</a> / <a href="catalog.sig">catalog.sig</a>.
+          Submissions: <a href="https://github.com/CryoRig/FrameMarket-Catalog">CryoRig/FrameMarket-Catalog</a>.</p>
+          EOF
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

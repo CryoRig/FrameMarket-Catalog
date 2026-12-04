@@ -1,0 +1,51 @@
+name: Compatibility report
+description: Report how an offer works on a specific SteamOS version.
+title: "Compat: <offer id> <version> on SteamOS <version>"
+labels: [compat-report]
+body:
+  - type: input
+    id: offer-id
+    attributes:
+      label: Offer ID
+      placeholder: io.github.someone.frametool
+    validations:
+      required: true
+  - type: input
+    id: offer-version
+    attributes:
+      label: Offer version
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Result
+      options:
+        - tested (works as intended)
+        - caveats (works with limitations)
+        - broken (does not install or does not work)
+    validations:
+      required: true
+  - type: input
+    id: steamos
+    attributes:
+      label: SteamOS VERSION_ID
+      description: From `/etc/os-release`, e.g. 0.5.11
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: SteamOS BUILD_ID
+      description: From `/etc/os-release`, e.g. 20261201.6121205
+  - type: input
+    id: steam-client
+    attributes:
+      label: Steam client version
+      description: Settings → System → About
+  - type: textarea
+    id: notes
+    attributes:
+      label: What did you observe?
+    validations:
+      required: true
