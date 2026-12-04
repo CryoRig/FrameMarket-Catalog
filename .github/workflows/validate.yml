@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # FrameMarket tools pinned to a reviewed commit; the Go checksum database
+  # guarantees this resolves to the same code on every run. Keep in sync with publish.yml.
+  FRAMEMARKET_TOOLS: github.com/CryoRig/FrameMarket/cmd
+  FRAMEMARKET_TOOLS_VERSION: 2069bc13514bf8a122c49cb87ff9d83acb6c5523
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -19,16 +25,11 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: tools/go.mod
-          cache-dependency-path: tools/go.sum
-
-      - name: Vet tools
-        working-directory: tools
-        run: go vet ./...
+          go-version: stable
+          cache: false
 
       - name: Validate offers and compatibility reports
-        working-directory: tools
-        run: go run ./cmd/offercheck ../offers
+        run: go run "$FRAMEMARKET_TOOLS/offercheck@$FRAMEMARKET_TOOLS_VERSION" offers
 
       - name: Check JSON schemas are well-formed
         run: |

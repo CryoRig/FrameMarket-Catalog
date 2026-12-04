@@ -19,8 +19,11 @@ one it already has.
 offers/<offer id>/offer.yaml    what to download (pinned) and how to install, detect, uninstall
 offers/<offer id>/compat.yaml   optional compatibility reports and known incompatibilities
 schema/                         JSON schemas for editor support
-tools/                          validator and signer (vendored, see tools/VENDORED.md)
 ```
+
+The validator and signer come from [CryoRig/FrameMarket](https://github.com/CryoRig/FrameMarket),
+pinned to one commit (`FRAMEMARKET_TOOLS_VERSION` in the workflows). To update them, change
+that commit in both `validate.yml` and `publish.yml`.
 
 The folder name must equal the offer `id`.
 
@@ -29,11 +32,10 @@ The folder name must equal the offer `id`.
 1. Open an [offer request](../../issues/new?template=offer-request.yml), or directly a pull request
    adding `offers/<id>/offer.yaml`. Copy an existing offer as a starting point.
 2. Pin the download to a release, tag or full commit and include each file's `sha256` and `size`.
-3. Validate locally:
+3. Validate locally (Go 1.24 or newer; use the commit from `FRAMEMARKET_TOOLS_VERSION`):
 
    ```sh
-   cd tools
-   go run ./cmd/offercheck ../offers
+   go run github.com/CryoRig/FrameMarket/cmd/offercheck@2069bc13514bf8a122c49cb87ff9d83acb6c5523 offers
    ```
 
 4. The **Validate offers** check must pass before merging.
@@ -44,8 +46,7 @@ form and end up in `compat.yaml`.
 ## Verifying the published catalog
 
 ```sh
-cd tools
-go run ./cmd/catalogverify \
+go run github.com/CryoRig/FrameMarket/cmd/catalogverify@2069bc13514bf8a122c49cb87ff9d83acb6c5523 \
   --catalog https://cryorig.github.io/FrameMarket-Catalog/catalog.json \
   --signature https://cryorig.github.io/FrameMarket-Catalog/catalog.sig \
   --public-key dYf+pcg4qMRrRNf3YER/DsA9yZ8NP6EmszQ41gxUE98=

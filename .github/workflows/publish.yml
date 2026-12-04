@@ -18,6 +18,9 @@ concurrency:
 env:
   # Must match the key embedded in the FrameMarket client.
   FRAMEMARKET_CATALOG_PUBLIC_KEY: dYf+pcg4qMRrRNf3YER/DsA9yZ8NP6EmszQ41gxUE98=
+  # FrameMarket tools pinned to a reviewed commit. Keep in sync with validate.yml.
+  FRAMEMARKET_TOOLS: github.com/CryoRig/FrameMarket/cmd
+  FRAMEMARKET_TOOLS_VERSION: 2069bc13514bf8a122c49cb87ff9d83acb6c5523
 
 jobs:
   publish:
@@ -32,8 +35,8 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: tools/go.mod
-          cache-dependency-path: tools/go.sum
+          go-version: stable
+          cache: false
 
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -53,23 +56,22 @@ jobs:
           fi
 
       - name: Build and sign catalog
-        working-directory: tools
         env:
           FRAMEMARKET_CATALOG_PRIVATE_KEY: ${{ secrets.FRAMEMARKET_CATALOG_PRIVATE_KEY }}
         run: |
-          go run ./cmd/catalogbuild \
-            --offers ../offers \
+          mkdir -p _site
+          go run "$FRAMEMARKET_TOOLS/catalogbuild@$FRAMEMARKET_TOOLS_VERSION" \
+            --offers offers \
             --sequence "${{ steps.sequence.outputs.value }}" \
             --expect-public-key "$FRAMEMARKET_CATALOG_PUBLIC_KEY" \
-            --out ../_site/catalog.json \
-            --signature-out ../_site/catalog.sig
+            --out _site/catalog.json \
+            --signature-out _site/catalog.sig
 
       - name: Verify signed catalog
-        working-directory: tools
         run: |
-          go run ./cmd/catalogverify \
-            --catalog ../_site/catalog.json \
-            --signature ../_site/catalog.sig \
+          go run "$FRAMEMARKET_TOOLS/catalogverify@$FRAMEMARKET_TOOLS_VERSION" \
+            --catalog _site/catalog.json \
+            --signature _site/catalog.sig \
             --public-key "$FRAMEMARKET_CATALOG_PUBLIC_KEY"
 
       - name: Add index page
