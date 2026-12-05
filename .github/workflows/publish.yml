@@ -20,7 +20,7 @@ env:
   FRAMEMARKET_CATALOG_PUBLIC_KEY: dYf+pcg4qMRrRNf3YER/DsA9yZ8NP6EmszQ41gxUE98=
   # FrameMarket tools pinned to a reviewed commit. Keep in sync with validate.yml.
   FRAMEMARKET_TOOLS: github.com/CryoRig/FrameMarket/cmd
-  FRAMEMARKET_TOOLS_VERSION: 2069bc13514bf8a122c49cb87ff9d83acb6c5523
+  FRAMEMARKET_TOOLS_VERSION: 39e23f8db9305d53a1cde5cf2e3b39141df6ed51
 
 jobs:
   publish:

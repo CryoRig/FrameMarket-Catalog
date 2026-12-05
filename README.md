@@ -27,6 +27,16 @@ that commit in both `validate.yml` and `publish.yml`.
 
 The folder name must equal the offer `id`.
 
+## Install methods
+
+- **AppImage:** pin the release file and place it at a path under `${HOME}`. Optional steps can create a launcher.
+- **Flatpak:** specify the app ID, optional remote/branch, and the full Flatpak commit to install. Installs are user-scoped.
+- **Script:** pin the script as a release asset with its SHA-256 and size. Users can preview the verified script in FrameMarket before installation.
+- **Wizard:** optionally download a pinned setup file and run preparation steps, then start the offer's setup command in the user's desktop session. GUI behavior still needs headset testing.
+- **Archive:** pin the archive and provide the steps that install it.
+
+All downloaded files must be pinned and checksummed. Install commands are reviewed as part of the offer pull request.
+
 ## Adding or updating an offer
 
 1. Open an [offer request](../../issues/new?template=offer-request.yml), or directly a pull request
@@ -35,7 +45,7 @@ The folder name must equal the offer `id`.
 3. Validate locally (Go 1.24 or newer; use the commit from `FRAMEMARKET_TOOLS_VERSION`):
 
    ```sh
-   go run github.com/CryoRig/FrameMarket/cmd/offercheck@2069bc13514bf8a122c49cb87ff9d83acb6c5523 offers
+   go run github.com/CryoRig/FrameMarket/cmd/offercheck@39e23f8db9305d53a1cde5cf2e3b39141df6ed51 offers
    ```
 
 4. The **Validate offers** check must pass before merging.
@@ -46,7 +56,7 @@ form and end up in `compat.yaml`.
 ## Verifying the published catalog
 
 ```sh
-go run github.com/CryoRig/FrameMarket/cmd/catalogverify@2069bc13514bf8a122c49cb87ff9d83acb6c5523 \
+go run github.com/CryoRig/FrameMarket/cmd/catalogverify@39e23f8db9305d53a1cde5cf2e3b39141df6ed51 \
   --catalog https://cryorig.github.io/FrameMarket-Catalog/catalog.json \
   --signature https://cryorig.github.io/FrameMarket-Catalog/catalog.sig \
   --public-key dYf+pcg4qMRrRNf3YER/DsA9yZ8NP6EmszQ41gxUE98=
